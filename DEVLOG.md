@@ -21,6 +21,12 @@ I began keeping this log while writing tests for the parser; everything before t
 
 ---
 
+## Log 13: re-implemented LPUSH, RPUSH, and LRANGE
+**Built** the commands LPUSH, RPUSH, and LRANGE.
+at this point I have already implement the store with all the appropriate functions for these commands. so implementing these commands are very trivial, I'm understanding why good software architecture is important. 
+
+I'm thinking if I need to implement more commands or should I go deeper to implementing channels instead of locks.
+
 ## Log 12: created tests and errors 10/10/2026
 **Built** started working on tests for the new refactored store functions. 
 I am also trying writing test firt before writing the function, I'm trying this out without looking at any tutorials or articles or using any AI. 
