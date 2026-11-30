@@ -73,6 +73,12 @@ func handleConn(c net.Conn) {
 		case "LRANGE":
 			if len(args) != 4 {
 				c.Write([]byte("-ERR wrong number of arguments\r\n"))
+			}
+
+			key := args[1]
+			start, err := strconv.Atoi(args[2])
+			if err != nil {
+				c.Write([]byte("-ERR wrong argument type\r\n"))
 				break
 			}
 
