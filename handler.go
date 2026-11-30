@@ -40,6 +40,7 @@ func handleConn(c net.Conn) {
 
 			response := fmt.Sprintf("$%d\r\n%s\r\n", len(args[1]), args[1])
 			c.Write([]byte(response))
+
 		case "SET":
 			if len(args) != 3 {
 				c.Write([]byte("-ERR wrong number of arguments\r\n"))
@@ -71,6 +72,7 @@ func handleConn(c net.Conn) {
 			fmt.Fprintf(c, "+%s\r\n", str)
 
 		case "LRANGE":
+
 			if len(args) != 4 {
 				c.Write([]byte("-ERR wrong number of arguments\r\n"))
 			}
@@ -81,34 +83,40 @@ func handleConn(c net.Conn) {
 				c.Write([]byte("-ERR wrong argument type\r\n"))
 				break
 			}
-
-		case "LPUSH":
-			if len(args) != 3 {
-				c.Write([]byte("-ERR wrong number of arguments\r\n"))
+			end, err := strconv.Atoi(args[3])
+			if err != nil {
+				c.Write([]byte("-ERR wrong argument type\r\n"))
 				break
 			}
+			values, err := store.GetRange(key, start, end)
+			WriteSerializedArray(c, values)
 
-			/*
-				mu.Lock()
-				existing, exist := store[args[1]]
+		case "LPUSH":
+			if len(args) != 4 {
+				c.Write([]byte("-ERR wrong number of arguments\r\n"))
+			}
+			key := args[1]
+			value := args[2]
+			len, err := store.PrependList(key, value)
+			if err != nil {
+				c.Write([]byte("%-1\r\n"))
+				break
+			}
+			fmt.Fprintf(c, ":%d\r\n", len)
 
-				var list []string
+		case "RPUSH":
+			if len(args) != 4 {
+				c.Write([]byte("-ERR wrong number of arguments\r\n"))
+			}
+			key := args[1]
+			value := args[2]
+			len, err := store.AppendList(key, value)
+			if err != nil {
+				c.Write([]byte("%-1\r\n"))
+				break
+			}
+			fmt.Fprintf(c, ":%d\r\n", len)
 
-				if exist {
-					l, ok := existing.([]string)
-					if !ok {
-						mu.Unlock()
-						c.Write([]byte("-ERR trying to push to a non list\r\n"))
-						break
-					}
-					list = l
-				}
-
-				list = append(list, args[2])
-				store[args[1]] = list
-				fmt.Fprintf(c, ":%d\r\n", len(list))
-				mu.Unlock()
-			*/
 		default:
 			c.Write([]byte("-ERR unknown command\r\n"))
 		}
