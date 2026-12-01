@@ -116,7 +116,23 @@ func handleConn(c net.Conn) {
 				break
 			}
 			fmt.Fprintf(c, ":%d\r\n", len)
+		case "EXISTS":
+			if len(args) < 2 {
+				c.Write([]byte("-ERR wrong number of arguments\r\n"))
+			}
 
+			count := 0
+			for idx, arg := range args {
+				if idx == 0 {
+					continue
+				}
+				exists := store.Exists(arg)
+				if exists {
+					count += 1
+				}
+			}
+
+			fmt.Fprintf(c, ":%d\r\n", count)
 		default:
 			c.Write([]byte("-ERR unknown command\r\n"))
 		}
