@@ -46,7 +46,7 @@ func TestGetString(t *testing.T) {
 	}
 }
 
-func TestSetList(t *testing.T) {
+func TestAppendList(t *testing.T) {
 	cases := []struct {
 		name    string
 		key     string
@@ -86,6 +86,51 @@ func TestSetList(t *testing.T) {
 				t.Errorf("want %s, got %s", c.value, list)
 			}
 
+		})
+	}
+}
+
+func TestPrependList(t *testing.T) {
+	cases := []struct {
+		name      string
+		key       string
+		value     []string
+		wantCount int
+		wantOrder []string
+		wantErr   bool
+	}{
+		{"Valid Input 2 values", "pmylist", []string{"Brian", "Espina"}, 2, []string{"Espina", "Brian"}, false},
+		{"Valid Input 1 value", "pmylist2", []string{"Ramirez"}, 1, []string{"Ramirez"}, false},
+		{"Valid Input 3 values", "pmylist3", []string{"Theo", "Pinion", "Espina"}, 3, []string{"Espina", "Pinion", "Theo"}, false},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := PrependList(c.key, c.value...)
+			if c.wantErr {
+				if err == nil {
+					t.Fatalf("Expected an error, got none")
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("unexpected an error: %v", err)
+			}
+
+			if got != c.wantCount {
+				t.Errorf("want %d, got %d", c.wantCount, got)
+			}
+
+			list, err := GetRange(c.key, 0, -1)
+
+			if err != nil {
+				t.Fatalf("unexpected an error: %v", err)
+			}
+
+			if !slices.Equal(list, c.wantOrder) {
+				t.Errorf("want %s, got %s", c.wantOrder, list)
+			}
 		})
 	}
 }
